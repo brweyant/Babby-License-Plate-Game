@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Road Games</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; min-height: 100vh; }
+    .app { padding: 12px; max-width: 480px; margin: 0 auto; }
+    .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; padding-top: 8px; }
+    .nav-btn { padding: 10px 4px; font-size: 14px; font-weight: 500; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #666; cursor: pointer; text-align: center; }
+    .nav-btn.active { background: #dbeafe; color: #1e40af; border-color: transparent; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .player-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .player-card { padding: 10px 12px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; background: #f0f0f0; }
+    .player-card.benji-active { border-color: #3b82f6; background: #eff6ff; }
+    .player-card.abby-active { border-color: #ec4899; background: #fdf2f8; }
+    .player-card .pname { font-size: 14px; font-weight: 600; color: #333; }
+    .player-card.benji-active .pname { color: #1e3a8a; }
+    .player-card.abby-active .pname { color: #831843; }
+    .player-card .pcount { font-size: 26px; font-weight: 600; color: #333; }
+    .player-card.benji-active .pcount { color: #2563eb; }
+    .player-card.abby-active .pcount { color: #db2777; }
+    .player-card .ptag { font-size: 11px; color: #aaa; margin-top: 2px; }
+    .player-card.benji-active .ptag { color: #93c5fd; }
+    .player-card.abby-active .ptag { color: #f9a8d4; }
+    .states-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 14px; }
+    .state-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 3px; text-align: center; cursor: pointer; background: #fff; user-select: none; }
+    .state-btn .sa { font-size: 13px; font-weight: 600; color: #333; }
+    .state-btn .sn { font-size: 9px; color: #aaa; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .state-btn.ohio { border-color: #f59e0b; background: #fffbeb; }
+    .state-btn.ohio .sa { color: #78350f; }
+    .state-btn.ohio .sn { color: #d97706; }
+    .state-btn.benji { background: #dbeafe; border-color: #3b82f6; }
+    .state-btn.benji .sa { color: #1e3a8a; }
+    .state-btn.benji .sn { color: #2563eb; }
+    .state-btn.abby { background: #fce7f3; border-color: #ec4899; }
+    .state-btn.abby .sa { color: #831843; }
+    .state-btn.abby .sn { color: #db2777; }
+    .extras-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 14px; }
+    .extra-btn { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 3px; text-align: center; cursor: pointer; background: #fff; user-select: none; }
+    .extra-btn .sa { font-size: 13px; font-weight: 600; color: #333; }
+    .extra-btn .sn { font-size: 9px; color: #aaa; margin-top: 1px; }
+    .extra-btn.benji { background: #dbeafe; border-color: #3b82f6; }
+    .extra-btn.benji .sa { color: #1e3a8a; }
+    .extra-btn.benji .sn { color: #2563eb; }
+    .extra-btn.abby { background: #fce7f3; border-color: #ec4899; }
+    .extra-btn.abby .sa { color: #831843; }
+    .extra-btn.abby .sn { color: #db2777; }
+    .clanker-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    .clanker-btn { border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #fff; user-select: none; }
+    .clanker-btn .cname { font-size: 18px; font-weight: 600; color: #333; }
+    .clanker-btn .ctag { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .clanker-btn.benji { background: #dbeafe; border-color: #3b82f6; }
+    .clanker-btn.benji .cname { color: #1e3a8a; }
+    .clanker-btn.benji .ctag { color: #2563eb; }
+    .clanker-btn.abby { background: #fce7f3; border-color: #ec4899; }
+    .clanker-btn.abby .cname { color: #831843; }
+    .clanker-btn.abby .ctag { color: #db2777; }
+    .click-section { margin-bottom: 16px; }
+    .click-player { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .click-player .cpname { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 10px; }
+    .click-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .click-counter { background: #f9fafb; border-radius: 10px; padding: 10px; text-align: center; }
+    .click-counter .clabel { font-size: 11px; color: #999; margin-bottom: 4px; }
+    .click-counter .cval { font-size: 28px; font-weight: 600; color: #333; }
+    .click-counter .cmax { font-size: 11px; color: #bbb; }
+    .click-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .click-add { padding: 11px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; font-weight: 600; color: #333; cursor: pointer; }
+    .click-add.yellow { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+    .click-add.pink { background: #fdf2f8; border-color: #ec4899; color: #831843; }
+    .bottom-bar { display: flex; gap: 8px; margin-top: 10px; padding-bottom: 20px; }
+    .reset-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; color: #666; cursor: pointer; }
+    .share-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; color: #666; cursor: pointer; }
+    .legend { font-size: 11px; color: #bbb; margin-bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .leg { display: flex; align-items: center; gap: 4px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+    .win-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); z-index: 100; }
+    .win-overlay.show { display: flex; }
+    .win-box { background: #fff; border-radius: 20px; padding: 28px 24px; text-align: center; max-width: 280px; width: 90%; }
+    .win-name { font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+    .win-sub { font-size: 15px; color: #888; margin-bottom: 20px; }
+    .win-dismiss { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #ddd; background: #f9fafb; font-size: 15px; font-weight: 600; cursor: pointer; color: #333; }
+    canvas#confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="win-overlay" id="win-overlay">
+  <div class="win-box">
+    <div class="win-name" id="win-name"></div>
+    <div class="win-sub" id="win-sub"></div>
+    <button class="win-dismiss" id="win-dismiss">play again</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('plates',this)">plates</button>
+    <button class="nav-btn" onclick="showPage('clanker',this)">clanker</button>
+    <button class="nav-btn" onclick="showPage('click',this)">click</button>
+  </div>
+
+  <div id="page-plates" class="page active">
+    <div class="player-bar">
+      <div class="player-card benji-active" id="pc-benji" onclick="setActive('benji')">
+        <div class="pname">Benji</div>
+        <div class="pcount" id="score-benji">0</div>
+        <div class="ptag" id="tag-benji">active</div>
+      </div>
+      <div class="player-card" id="pc-abby" onclick="setActive('abby')">
+        <div class="pname">Abby</div>
+        <div class="pcount" id="score-abby">0</div>
+        <div class="ptag" id="tag-abby">tap to switch</div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#dbeafe;border:1px solid #3b82f6"></div>Benji</div>
+      <div class="leg"><div class="leg-dot" style="background:#fce7f3;border:1px solid #ec4899"></div>Abby</div>
+      <div class="leg"><div class="leg-dot" style="background:#fffbeb;border:1px solid #f59e0b"></div>Ohio (win!)</div>
+    </div>
+    <div class="section-label">US states</div>
+    <div class="states-grid" id="states-grid"></div>
+    <div class="section-label">extras</div>
+    <div class="extras-grid" id="extras-grid"></div>
+    <div class="bottom-bar">
+      <button class="reset-btn" onclick="fullReset()">reset day</button>
+      <button class="share-btn" onclick="copyShare()">copy share link</button>
+    </div>
+  </div>
+
+  <div id="page-clanker" class="page">
+    <div class="player-bar">
+      <div class="player-card benji-active" id="cpc-benji" onclick="setClankerActive('benji')">
+        <div class="pname">Benji</div>
+        <div class="pcount" id="cscore-benji">0</div>
+        <div class="ptag" id="ctag-benji">active</div>
+      </div>
+      <div class="player-card" id="cpc-abby" onclick="setClankerActive('abby')">
+        <div class="pname">Abby</div>
+        <div class="pcount" id="cscore-abby">0</div>
+        <div class="ptag" id="ctag-abby">tap to switch</div>
+      </div>
+    </div>
+    <div class="section-label">spot all three to win</div>
+    <div class="clanker-grid" id="clanker-grid"></div>
+    <div class="bottom-bar">
+      <button class="reset-btn" onclick="fullReset()">reset day</button>
+      <button class="share-btn" onclick="copyShare()">copy share link</button>
+    </div>
+  </div>
+
+  <div id="page-click" class="page">
+    <div class="section-label">3 yellow + 1 pink wins</div>
+    <div class="click-section">
+      <div class="click-player">
+        <div class="cpname">Benji</div>
+        <div class="click-row">
+          <div class="click-counter">
+            <div class="clabel">yellow</div>
+            <div class="cval" id="by">0</div>
+            <div class="cmax">need 3</div>
+          </div>
+          <div class="click-counter">
+            <div class="clabel">pink</div>
+            <div class="cval" id="bp">0</div>
+            <div class="cmax">need 1</div>
+          </div>
+        </div>
+        <div class="click-btns">
+          <button class="click-add yellow" onclick="addClick('benji','yellow')">+ yellow</button>
+          <button class="click-add pink" onclick="addClick('benji','pink')">+ pink</button>
+        </div>
+      </div>
+      <div class="click-player">
+        <div class="cpname">Abby</div>
+        <div class="click-row">
+          <div class="click-counter">
+            <div class="clabel">yellow</div>
+            <div class="cval" id="ay">0</div>
+            <div class="cmax">need 3</div>
+          </div>
+          <div class="click-counter">
+            <div class="clabel">pink</div>
+            <div class="cval" id="ap">0</div>
+            <div class="cmax">need 1</div>
+          </div>
+        </div>
+        <div class="click-btns">
+          <button class="click-add yellow" onclick="addClick('abby','yellow')">+ yellow</button>
+          <button class="click-add pink" onclick="addClick('abby','pink')">+ pink</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <button class="reset-btn" onclick="fullReset()">reset day</button>
+      <button class="share-btn" onclick="copyShare()">copy share link</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATES = [
+  ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],
+  ['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['FL','Florida'],['GA','Georgia'],
+  ['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],
+  ['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],
+  ['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],
+  ['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],
+  ['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],
+  ['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],
+  ['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],
+  ['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']
+];
+
+const EXTRAS = [
+  { key: 'DC', abbr: 'DC', name: 'Washington DC' },
+  { key: 'Canada', abbr: 'CA', name: 'Canada' },
+  { key: 'EU', abbr: 'EU', name: 'EU plate' },
+  { key: 'Limo', abbr: 'LM', name: 'Limo' },
+  { key: 'Handicapped', abbr: 'HC', name: 'Handicapped', symbol: true },
+];
+
+const CLANKERS = ['Waymo','Zoox','Starship'];
+
+function makeHandicapSVG(color) {
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:2px auto 0">'
+    + '<circle cx="12" cy="4" r="2.2" fill="' + color + '"/>'
+    + '<path d="M9 8.5 C9 8.5 7.5 8.8 7.2 10.5 L6 17 H8.5 L9.5 12.5 L13 13.5 L15 17 H17.5 L15 12.5 C15 12.5 13.5 11.2 11.5 11 L12 8.5 Z" fill="' + color + '"/>'
+    + '<path d="M8.5 17.5 A4 4 0 1 0 14.5 17.5" stroke="' + color + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '</svg>';
+}
+
+let state = {
+  activePlate: 'benji',
+  activeClanker: 'benji',
+  plates: {},
+  extras: {},
+  clankers: {},
+  click: { benji: { yellow: 0, pink: 0 }, abby: { yellow: 0, pink: 0 } }
+};
+
+function loadState() {
+  try { const s = localStorage.getItem('roadgames'); if (s) state = JSON.parse(s); } catch(e) {}
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('gs')) {
+    try { state = JSON.parse(atob(p.get('gs'))); saveState(); history.replaceState(null,'',window.location.pathname); } catch(e) {}
+  }
+}
+
+function saveState() { try { localStorage.setItem('roadgames', JSON.stringify(state)); } catch(e) {} }
+
+function showPage(p, btn) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setActive(player) { state.activePlate = player; updatePlayerBar(); saveState(); }
+function setClankerActive(player) { state.activeClanker = player; updateClankerBar(); saveState(); }
+
+function updatePlayerBar() {
+  const isB = state.activePlate === 'benji';
+  document.getElementById('pc-benji').className = 'player-card' + (isB ? ' benji-active' : '');
+  document.getElementById('pc-abby').className = 'player-card' + (!isB ? ' abby-active' : '');
+  document.getElementById('tag-benji').textContent = isB ? 'active' : 'tap to switch';
+  document.getElementById('tag-abby').textContent = !isB ? 'active' : 'tap to switch';
+  let bs = 0, as = 0;
+  Object.values(state.plates).forEach(v => { if(v==='benji') bs++; if(v==='abby') as++; });
+  Object.values(state.extras).forEach(v => { if(v==='benji') bs++; if(v==='abby') as++; });
+  document.getElementById('score-benji').textContent = bs;
+  document.getElementById('score-abby').textContent = as;
+}
+
+function updateClankerBar() {
+  const isB = state.activeClanker === 'benji';
+  document.getElementById('cpc-benji').className = 'player-card' + (isB ? ' benji-active' : '');
+  document.getElementById('cpc-abby').className = 'player-card' + (!isB ? ' abby-active' : '');
+  document.getElementById('ctag-benji').textContent = isB ? 'active' : 'tap to switch';
+  document.getElementById('ctag-abby').textContent = !isB ? 'active' : 'tap to switch';
+  let bs = 0, as = 0;
+  Object.values(state.clankers).forEach(v => { if(v==='benji') bs++; if(v==='abby') as++; });
+  document.getElementById('cscore-benji').textContent = bs;
+  document.getElementById('cscore-abby').textContent = as;
+}
+
+function buildStates() {
+  const grid = document.getElementById('states-grid');
+  grid.innerHTML = '';
+  STATES.forEach(function([abbr, name]) {
+    const btn = document.createElement('div');
+    const claimed = state.plates[abbr];
+    let cls = 'state-btn';
+    if (abbr === 'OH') cls += ' ohio';
+    if (claimed) cls += ' ' + claimed;
+    btn.className = cls;
+    btn.innerHTML = '<div class="sa">' + abbr + '</div><div class="sn">' + name + '</div>';
+    btn.onclick = function() { claimState(abbr); };
+    grid.appendChild(btn);
+  });
+}
+
+function buildExtras() {
+  const grid = document.getElementById('extras-grid');
+  grid.innerHTML = '';
+  EXTRAS.forEach(function(e) {
+    const btn = document.createElement('div');
+    const claimed = state.extras[e.key];
+    btn.className = 'extra-btn' + (claimed ? ' ' + claimed : '');
+    const iconColor = claimed === 'benji' ? '#1e3a8a' : claimed === 'abby' ? '#831843' : '#aaa';
+    if (e.symbol) {
+      btn.innerHTML = makeHandicapSVG(iconColor) + '<div class="sn" style="margin-top:2px">' + e.name + '</div>';
+    } else {
+      btn.innerHTML = '<div class="sa">' + e.abbr + '</div><div class="sn">' + e.name + '</div>';
+    }
+    btn.onclick = function() { claimExtra(e.key); };
+    grid.appendChild(btn);
+  });
+}
+
+function buildClankers() {
+  const grid = document.getElementById('clanker-grid');
+  grid.innerHTML = '';
+  CLANKERS.forEach(function(name) {
+    const btn = document.createElement('div');
+    const claimed = state.clankers[name];
+    btn.className = 'clanker-btn' + (claimed ? ' ' + claimed : '');
+    btn.innerHTML = '<div><div class="cname">' + name + '</div><div class="ctag">' + (claimed ? claimed + ' got it' : 'unclaimed') + '</div></div>'
+      + '<div style="font-size:22px;font-weight:700;color:#ccc">' + (claimed ? (claimed==='benji'?'B':'A') : '?') + '</div>';
+    btn.onclick = function() { claimClanker(name); };
+    grid.appendChild(btn);
+  });
+}
+
+function claimState(abbr) {
+  if (state.plates[abbr]) return;
+  state.plates[abbr] = state.activePlate;
+  saveState(); buildStates(); updatePlayerBar();
+  if (abbr === 'OH') triggerWin(state.activePlate, 'spotted Ohio!');
+}
+
+function claimExtra(key) {
+  if (state.extras[key]) return;
+  state.extras[key] = state.activePlate;
+  saveState(); buildExtras(); updatePlayerBar();
+}
+
+function claimClanker(name) {
+  if (state.clankers[name]) return;
+  state.clankers[name] = state.activeClanker;
+  saveState(); buildClankers(); updateClankerBar();
+  const benjis = CLANKERS.filter(function(c) { return state.clankers[c] === 'benji'; }).length;
+  const abbys = CLANKERS.filter(function(c) { return state.clankers[c] === 'abby'; }).length;
+  if (benjis === 3) triggerWin('benji', 'spotted all 3 clankers!');
+  else if (abbys === 3) triggerWin('abby', 'spotted all 3 clankers!');
+}
+
+function addClick(player, color) {
+  state.click[player][color]++;
+  saveState(); updateClick();
+  const c = state.click[player];
+  if (c.yellow >= 3 && c.pink >= 1) triggerWin(player, 'won the click game!');
+}
+
+function updateClick() {
+  document.getElementById('by').textContent = Math.min(state.click.benji.yellow, 99);
+  document.getElementById('bp').textContent = Math.min(state.click.benji.pink, 99);
+  document.getElementById('ay').textContent = Math.min(state.click.abby.yellow, 99);
+  document.getElementById('ap').textContent = Math.min(state.click.abby.pink, 99);
+}
+
+function triggerWin(player, reason) {
+  document.getElementById('win-name').textContent = (player === 'benji' ? 'Benji' : 'Abby') + ' wins!';
+  document.getElementById('win-sub').textContent = reason;
+  document.getElementById('win-name').style.color = player === 'benji' ? '#2563eb' : '#db2777';
+  document.getElementById('win-overlay').classList.add('show');
+  startConfetti(player);
+}
+
+document.getElementById('win-dismiss').onclick = function() {
+  document.getElementById('win-overlay').classList.remove('show');
+  stopConfetti(); resetPlatesAndClankers();
+};
+
+function resetPlatesAndClankers() {
+  state.plates = {}; state.extras = {}; state.clankers = {};
+  saveState(); buildStates(); buildExtras(); buildClankers(); updatePlayerBar(); updateClankerBar();
+}
+
+function fullReset() {
+  if (!confirm('Reset everything for the day?')) return;
+  state.plates = {}; state.extras = {}; state.clankers = {};
+  state.click = { benji: { yellow: 0, pink: 0 }, abby: { yellow: 0, pink: 0 } };
+  saveState(); buildStates(); buildExtras(); buildClankers(); updatePlayerBar(); updateClankerBar(); updateClick();
+}
+
+function copyShare() {
+  const encoded = btoa(JSON.stringify(state));
+  const url = window.location.origin + window.location.pathname + '?gs=' + encoded;
+  navigator.clipboard.writeText(url).then(function() {
+    alert('Link copied! Send it to the other player.');
+  }).catch(function() {
+    prompt('Copy this link and send it:', url);
+  });
+}
+
+var confettiAnim = null;
+var confettiParticles = [];
+
+function startConfetti(player) {
+  var canvas = document.getElementById('confetti-canvas');
+  var ctx = canvas.getContext('2d');
+  var colors = player === 'benji'
+    ? ['#3b82f6','#93c5fd','#dbeafe','#1e3a8a']
+    : ['#ec4899','#f9a8d4','#fce7f3','#831843'];
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  confettiParticles = [];
+  for (var i = 0; i < 100; i++) {
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 7 + 3,
+      d: Math.random() * 3 + 1,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltAngle: 0,
+      tiltAngleInc: Math.random() * 0.07 + 0.05
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiParticles.forEach(function(p) {
+      ctx.beginPath();
+      ctx.lineWidth = p.r / 2;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+      ctx.stroke();
+      p.tiltAngle += p.tiltAngleInc;
+      p.y += Math.cos(p.tiltAngle) + p.d;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+    });
+    confettiAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function stopConfetti() {
+  if (confettiAnim) cancelAnimationFrame(confettiAnim);
+  var canvas = document.getElementById('confetti-canvas');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+
+loadState();
+buildStates();
+buildExtras();
+buildClankers();
+updatePlayerBar();
+updateClankerBar();
+updateClick();
+</script>
+</body>
+</html>
